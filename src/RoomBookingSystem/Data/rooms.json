@@ -1,0 +1,68 @@
+[
+  {
+    "id": "CS101",
+    "name": "David Goldman Informatics 101",
+    "roomType": "Standard Room",
+    "capacity": 30,
+    "equipment": [ "Projector", "Whiteboard" ]
+  },
+  {
+    "id": "CS102",
+    "name": "David Goldman Informatics 102",
+    "roomType": "Standard Room",
+    "capacity": 24,
+    "equipment": [ "Whiteboard" ]
+  },
+  {
+    "id": "CS205",
+    "name": "Prospect Seminar Room",
+    "roomType": "Standard Room",
+    "capacity": 18,
+    "equipment": [ "Projector", "Whiteboard", "Flipchart" ]
+  },
+  {
+    "id": "LAB01",
+    "name": "Programming Lab A",
+    "roomType": "Computer Lab",
+    "capacity": 32,
+    "equipment": [ "Projector", "Whiteboard", "Visual Studio", "Dual Monitors" ],
+    "workstations": 32
+  },
+  {
+    "id": "LAB02",
+    "name": "Programming Lab B",
+    "roomType": "Computer Lab",
+    "capacity": 40,
+    "equipment": [ "Projector", "Visual Studio" ],
+    "workstations": 20
+  },
+  {
+    "id": "LAB07",
+    "name": "Networks and Security Lab",
+    "roomType": "Computer Lab",
+    "capacity": 24,
+    "equipment": [ "Projector", "Whiteboard", "Cisco Equipment", "Linux" ],
+    "workstations": 24
+  },
+  {
+    "id": "LT001",
+    "name": "Sir Tom Cowie Lecture Theatre",
+    "roomType": "Lecture Theatre",
+    "capacity": 220,
+    "equipment": [ "Projector", "Microphone", "Lecture Capture", "Hearing Loop" ]
+  },
+  {
+    "id": "LT002",
+    "name": "Reg Vardy Lecture Theatre",
+    "roomType": "Lecture Theatre",
+    "capacity": 120,
+    "equipment": [ "Projector", "Microphone", "Lecture Capture" ]
+  },
+  {
+    "id": "LT003",
+    "name": "Priestman Lecture Theatre",
+    "roomType": "Lecture Theatre",
+    "capacity": 80,
+    "equipment": [ "Projector", "Whiteboard" ]
+  }
+]

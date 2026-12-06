@@ -1,0 +1,143 @@
+classDiagram
+    direction TB
+
+    class Room {
+        <<abstract>>
+        +string Id
+        +string Name
+        +int Capacity
+        +IReadOnlyList~string~ Equipment
+        +string RoomType*
+        +HasEquipment(string) bool
+        +CheckSuitability(TeachingSession) SuitabilityResult
+        +EquipmentList() string
+    }
+
+    class StandardRoom {
+        +string RoomType
+    }
+
+    class ComputerLab {
+        +int Workstations
+        +string RoomType
+        +CheckSuitability(TeachingSession) SuitabilityResult
+    }
+
+    class LectureTheatre {
+        +int MinimumCohortSize$
+        +string RoomType
+        +CheckSuitability(TeachingSession) SuitabilityResult
+    }
+
+    class TeachingSession {
+        +string ModuleName
+        +int NumberOfStudents
+        +IReadOnlyList~string~ RequiredEquipment
+        +DateOnly Date
+        +TimeOnly StartTime
+        +TimeOnly EndTime
+        +OverlapsWith(TeachingSession) bool
+        +TimeRange() string
+    }
+
+    class SuitabilityResult {
+        +IReadOnlyList~string~ Failures
+        +bool IsSuitable
+        +AddFailure(string) void
+        +Describe() string
+    }
+
+    class Booking {
+        +string BookingId
+        +string RoomId
+        +TeachingSession Session
+        +DateTime CreatedAt
+    }
+
+    class IRepository~T~ {
+        <<interface>>
+        +GetAll() IReadOnlyList~T~
+        +GetById(string) T
+        +Add(T) void
+        +int Count
+    }
+
+    class ILoggerService {
+        <<interface>>
+        +Log(string) void
+    }
+
+    class ISortStrategy~T~ {
+        <<interface>>
+        +string Description
+        +Sort(IReadOnlyList~T~) List~T~
+    }
+
+    class RoomRepository {
+        -List~Room~ _rooms
+        +GetById(string) Room
+        +FindByName(string) List~Room~
+        +Load() void
+        +Save() void
+    }
+
+    class BookingService {
+        -List~Booking~ _bookings
+        +CreateBooking(Room, TeachingSession) Booking
+        +FindConflict(string, TeachingSession) Booking
+        +BookingsForRoom(string) List~Booking~
+        +Load() List~string~
+        +Save() void
+    }
+
+    class JsonDataStore {
+        +Load~T~(string) List~T~
+        +Save~T~(string, IReadOnlyList~T~) void
+    }
+
+    class FileLogger {
+        <<singleton>>
+        -FileLogger(string)
+        +FileLogger Instance$
+        +Log(string) void
+    }
+
+    class RoomFactory {
+        <<static factory>>
+        +Create(RoomRecord) Room$
+    }
+
+    class SortByCapacityAscending {
+        +Sort(IReadOnlyList~Room~) List~Room~
+    }
+
+    class SortById {
+        +Sort(IReadOnlyList~Room~) List~Room~
+    }
+
+    class ConsoleMenu {
+        +Run() void
+    }
+
+    Room <|-- StandardRoom
+    Room <|-- ComputerLab
+    Room <|-- LectureTheatre
+
+    IRepository <|.. RoomRepository
+    ILoggerService <|.. FileLogger
+    ISortStrategy <|.. SortByCapacityAscending
+    ISortStrategy <|.. SortById
+
+    Room ..> SuitabilityResult : returns
+    Room ..> TeachingSession : checks against
+    Booking *-- TeachingSession
+    RoomRepository o-- Room
+    BookingService o-- Booking
+    RoomRepository ..> JsonDataStore : uses
+    BookingService ..> JsonDataStore : uses
+    RoomRepository ..> RoomFactory : creates rooms via
+    RoomRepository ..> ILoggerService
+    BookingService ..> ILoggerService
+    ConsoleMenu --> RoomRepository
+    ConsoleMenu --> BookingService
+    ConsoleMenu --> ISortStrategy : selects at run time

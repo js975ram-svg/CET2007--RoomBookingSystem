@@ -1,0 +1,49 @@
+sequenceDiagram
+    actor Staff
+    participant Menu as ConsoleMenu
+    participant Input as ConsoleInput
+    participant Repo as RoomRepository
+    participant Search as SearchAlgorithms
+    participant Service as BookingService
+    participant Room as ComputerLab
+    participant Store as JsonDataStore
+    participant Log as FileLogger
+
+    Staff->>Menu: select "Create a booking"
+    Menu->>Input: ReadSession()
+    Input-->>Menu: validated TeachingSession
+    Menu->>Input: ReadRequiredText("Room ID")
+    Input-->>Menu: "LAB02"
+
+    Menu->>Repo: GetById("LAB02")
+    Repo->>Repo: SortById (insertion sort)
+    Repo->>Search: BinarySearchById(sorted, "LAB02")
+    Search-->>Repo: ComputerLab
+    Repo-->>Menu: ComputerLab
+
+    Menu->>Service: CreateBooking(room, session)
+
+    Service->>Room: CheckSuitability(session)
+    note right of Room: Polymorphic: the lab runs the<br/>shared capacity and equipment<br/>rules, then its own workstation rule
+    Room-->>Service: SuitabilityResult
+
+    alt room is not suitable
+        Service->>Log: Log("REJECTED ...")
+        Service--xMenu: RoomUnsuitableException
+        Menu-->>Staff: reason the room was rejected
+    else room is suitable
+        Service->>Service: FindConflict(roomId, session)
+        alt an existing booking overlaps
+            Service->>Log: Log("REJECTED ... clashes")
+            Service--xMenu: BookingConflictException
+            Menu-->>Staff: details of the clashing booking
+        else slot is free
+            Service->>Service: add Booking
+            Service->>Log: Log("CREATED booking BK0005")
+            Service-->>Menu: Booking
+            Menu->>Service: Save()
+            Service->>Store: Save(path, records)
+            Store-->>Service: written
+            Menu-->>Staff: "Booking confirmed: BK0005"
+        end
+    end

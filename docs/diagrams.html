@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room Booking System - UML Diagrams</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, sans-serif; margin: 2rem auto; max-width: 1400px; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.1rem; margin-top: 2.5rem; border-top: 1px solid #ddd; padding-top: 1.5rem; }
+  .mermaid { background: #fff; }
+  .note, .alt { color: #555; font-size: 0.9rem; background: #f6f6f6; padding: 0.75rem 1rem; border-radius: 4px; }
+  .alt { background: #eef5ee; }
+  code { font-family: Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+  <h1>University Room Booking System - UML Diagrams</h1>
+  <p class="note">CET2007 Scenario 3. Needs an internet connection the first time, to load Mermaid from the CDN.</p>
+  <h2>UML Class Diagram</h2>
+  <p class="alt">A pre-rendered PNG of this diagram is also in <code>docs/diagrams/class-diagram.png</code>, already embedded in the Word document.</p>
+  <pre class="mermaid">
+classDiagram
+    direction TB
+
+    class Room {
+        &lt;&lt;abstract&gt;&gt;
+        +string Id
+        +string Name
+        +int Capacity
+        +IReadOnlyList~string~ Equipment
+        +string RoomType*
+        +HasEquipment(string) bool
+        +CheckSuitability(TeachingSession) SuitabilityResult
+        +EquipmentList() string
+    }
+
+    class StandardRoom {
+        +string RoomType
+    }
+
+    class ComputerLab {
+        +int Workstations
+        +string RoomType
+        +CheckSuitability(TeachingSession) SuitabilityResult
+    }
+
+    class LectureTheatre {
+        +int MinimumCohortSize$
+        +string RoomType
+        +CheckSuitability(TeachingSession) SuitabilityResult
+    }
+
+    class TeachingSession {
+        +string ModuleName
+        +int NumberOfStudents
+        +IReadOnlyList~string~ RequiredEquipment
+        +DateOnly Date
+        +TimeOnly StartTime
+        +TimeOnly EndTime
+        +OverlapsWith(TeachingSession) bool
+        +TimeRange() string
+    }
+
+    class SuitabilityResult {
+        +IReadOnlyList~string~ Failures
+        +bool IsSuitable
+        +AddFailure(string) void
+        +Describe() string
+    }
+
+    class Booking {
+        +string BookingId
+        +string RoomId
+        +TeachingSession Session
+        +DateTime CreatedAt
+    }
+
+    class IRepository~T~ {
+        &lt;&lt;interface&gt;&gt;
+        +GetAll() IReadOnlyList~T~
+        +GetById(string) T
+        +Add(T) void
+        +int Count
+    }
+
+    class ILoggerService {
+        &lt;&lt;interface&gt;&gt;
+        +Log(string) void
+    }
+
+    class ISortStrategy~T~ {
+        &lt;&lt;interface&gt;&gt;
+        +string Description
+        +Sort(IReadOnlyList~T~) List~T~
+    }
+
+    class RoomRepository {
+        -List~Room~ _rooms
+        +GetById(string) Room
+        +FindByName(string) List~Room~
+        +Load() void
+        +Save() void
+    }
+
+    class BookingService {
+        -List~Booking~ _bookings
+        +CreateBooking(Room, TeachingSession) Booking
+        +FindConflict(string, TeachingSession) Booking
+        +BookingsForRoom(string) List~Booking~
+        +Load() List~string~
+        +Save() void
+    }
+
+    class JsonDataStore {
+        +Load~T~(string) List~T~
+        +Save~T~(string, IReadOnlyList~T~) void
+    }
+
+    class FileLogger {
+        &lt;&lt;singleton&gt;&gt;
+        -FileLogger(string)
+        +FileLogger Instance$
+        +Log(string) void
+    }
+
+    class RoomFactory {
+        &lt;&lt;static factory&gt;&gt;
+        +Create(RoomRecord) Room$
+    }
+
+    class SortByCapacityAscending {
+        +Sort(IReadOnlyList~Room~) List~Room~
+    }
+
+    class SortById {
+        +Sort(IReadOnlyList~Room~) List~Room~
+    }
+
+    class ConsoleMenu {
+        +Run() void
+    }
+
+    Room &lt;|-- StandardRoom
+    Room &lt;|-- ComputerLab
+    Room &lt;|-- LectureTheatre
+
+    IRepository &lt;|.. RoomRepository
+    ILoggerService &lt;|.. FileLogger
+    ISortStrategy &lt;|.. SortByCapacityAscending
+    ISortStrategy &lt;|.. SortById
+
+    Room ..&gt; SuitabilityResult : returns
+    Room ..&gt; TeachingSession : checks against
+    Booking *-- TeachingSession
+    RoomRepository o-- Room
+    BookingService o-- Booking
+    RoomRepository ..&gt; JsonDataStore : uses
+    BookingService ..&gt; JsonDataStore : uses
+    RoomRepository ..&gt; RoomFactory : creates rooms via
+    RoomRepository ..&gt; ILoggerService
+    BookingService ..&gt; ILoggerService
+    ConsoleMenu --&gt; RoomRepository
+    ConsoleMenu --&gt; BookingService
+    ConsoleMenu --&gt; ISortStrategy : selects at run time
+  </pre>
+  <h2>UML Sequence Diagram - Creating a Booking</h2>
+  <p class="alt">A pre-rendered PNG of this diagram is also in <code>docs/diagrams/sequence-diagram.png</code>, already embedded in the Word document.</p>
+  <pre class="mermaid">
+sequenceDiagram
+    actor Staff
+    participant Menu as ConsoleMenu
+    participant Input as ConsoleInput
+    participant Repo as RoomRepository
+    participant Search as SearchAlgorithms
+    participant Service as BookingService
+    participant Room as ComputerLab
+    participant Store as JsonDataStore
+    participant Log as FileLogger
+
+    Staff-&gt;&gt;Menu: select &quot;Create a booking&quot;
+    Menu-&gt;&gt;Input: ReadSession()
+    Input--&gt;&gt;Menu: validated TeachingSession
+    Menu-&gt;&gt;Input: ReadRequiredText(&quot;Room ID&quot;)
+    Input--&gt;&gt;Menu: &quot;LAB02&quot;
+
+    Menu-&gt;&gt;Repo: GetById(&quot;LAB02&quot;)
+    Repo-&gt;&gt;Repo: SortById (insertion sort)
+    Repo-&gt;&gt;Search: BinarySearchById(sorted, &quot;LAB02&quot;)
+    Search--&gt;&gt;Repo: ComputerLab
+    Repo--&gt;&gt;Menu: ComputerLab
+
+    Menu-&gt;&gt;Service: CreateBooking(room, session)
+
+    Service-&gt;&gt;Room: CheckSuitability(session)
+    note right of Room: Polymorphic: the lab runs the&lt;br/&gt;shared capacity and equipment&lt;br/&gt;rules, then its own workstation rule
+    Room--&gt;&gt;Service: SuitabilityResult
+
+    alt room is not suitable
+        Service-&gt;&gt;Log: Log(&quot;REJECTED ...&quot;)
+        Service--xMenu: RoomUnsuitableException
+        Menu--&gt;&gt;Staff: reason the room was rejected
+    else room is suitable
+        Service-&gt;&gt;Service: FindConflict(roomId, session)
+        alt an existing booking overlaps
+            Service-&gt;&gt;Log: Log(&quot;REJECTED ... clashes&quot;)
+            Service--xMenu: BookingConflictException
+            Menu--&gt;&gt;Staff: details of the clashing booking
+        else slot is free
+            Service-&gt;&gt;Service: add Booking
+            Service-&gt;&gt;Log: Log(&quot;CREATED booking BK0005&quot;)
+            Service--&gt;&gt;Menu: Booking
+            Menu-&gt;&gt;Service: Save()
+            Service-&gt;&gt;Store: Save(path, records)
+            Store--&gt;&gt;Service: written
+            Menu--&gt;&gt;Staff: &quot;Booking confirmed: BK0005&quot;
+        end
+    end
+  </pre>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+</script>
+</body>
+</html>

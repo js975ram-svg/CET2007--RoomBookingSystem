@@ -1,0 +1,46 @@
+[
+  {
+    "bookingId": "BK0001",
+    "roomId": "LAB01",
+    "moduleName": "CET2007 Systems Design and Development",
+    "numberOfStudents": 28,
+    "requiredEquipment": [ "Visual Studio", "Projector" ],
+    "date": "2027-01-18",
+    "startTime": "09:00",
+    "endTime": "11:00",
+    "createdAt": "2026-11-02T10:14:00"
+  },
+  {
+    "bookingId": "BK0002",
+    "roomId": "LT001",
+    "moduleName": "CET2001 Computer Science Fundamentals",
+    "numberOfStudents": 180,
+    "requiredEquipment": [ "Projector", "Microphone" ],
+    "date": "2027-01-18",
+    "startTime": "13:00",
+    "endTime": "15:00",
+    "createdAt": "2026-11-02T10:21:00"
+  },
+  {
+    "bookingId": "BK0003",
+    "roomId": "CS101",
+    "moduleName": "CET2010 Database Systems",
+    "numberOfStudents": 26,
+    "requiredEquipment": [ "Projector" ],
+    "date": "2027-01-19",
+    "startTime": "10:00",
+    "endTime": "12:00",
+    "createdAt": "2026-11-03T09:05:00"
+  },
+  {
+    "bookingId": "BK0004",
+    "roomId": "LAB07",
+    "moduleName": "CET2015 Networks and Security",
+    "numberOfStudents": 22,
+    "requiredEquipment": [ "Cisco Equipment", "Linux" ],
+    "date": "2027-01-20",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "createdAt": "2026-11-05T15:40:00"
+  }
+]

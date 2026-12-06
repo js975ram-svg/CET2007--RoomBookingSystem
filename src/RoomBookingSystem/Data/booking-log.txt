@@ -1,0 +1,12 @@
+2026-12-01 09:14:22  Application started.
+2026-12-01 09:14:22  Loaded 9 rooms from Data/rooms.json.
+2026-12-01 09:14:22  Loaded 4 bookings from Data/bookings.json (0 skipped).
+2026-12-01 09:15:03  Sorted 9 rooms by Capacity (smallest first).
+2026-12-01 09:16:41  Checked suitability for CET2007 Systems Design and Development (35 students) on 2027-01-21 09:00-11:00: 2 suitable rooms.
+2026-12-01 09:17:12  REJECTED booking for room LAB02 (CET2007 Systems Design and Development (35 students) on 2027-01-21 09:00-11:00): The lab has 20 workstations but 35 students are booked.
+2026-12-01 09:17:58  Searched for room ID 'LAB01': found.
+2026-12-01 09:18:20  CREATED booking BK0005 for room LAB01: CET2007 Systems Design and Development (30 students) on 2027-01-21 09:00-11:00
+2026-12-01 09:18:20  Saved 5 bookings to Data/bookings.json.
+2026-12-01 09:19:02  REJECTED booking for room LAB01 (CET2007 Systems Design and Development (30 students) on 2027-01-21 10:00-12:00): clashes with BK0005 at 09:00-11:00
+2026-12-01 09:19:44  Searched room names for 'lecture': 3 match(es).
+2026-12-01 09:20:15  Application closed by the user.
